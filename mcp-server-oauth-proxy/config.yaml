@@ -1,7 +1,7 @@
 name: "MCP Server OAuth Proxy (DEV)"
 slug: "mcp_server_oauth_proxy-dev"
 image: "ghcr.io/connormxy/mcp-server-oauth-proxy-dev"
-version: "0.1.0-dev.36"
+version: "0.1.0-dev.37"
 stage: experimental
 description: "Dynamic OAuth 2.1 authentication proxy for MCP servers"
 arch:
