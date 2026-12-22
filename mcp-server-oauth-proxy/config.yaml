@@ -4,24 +4,21 @@ image: "ghcr.io/connormxy/mcp-server-oauth-proxy-dev"
 version: "1.1.0-dev0"
 stage: experimental
 url: "https://github.com/connormxy/homeassistant-app-mcp-oauth-proxy#dev"
-description: "Dynamic OAuth 2.1 authentication proxy for MCP servers (DEV)"
+description: "OAuth 2.0/2.1 discovery and protocol proxy for MCP servers (DEV)"
 breaking_versions:
   - "1.1.0"
 arch:
   - amd64
   - aarch64
 init: false
-startup: application
-boot: auto
-watchdog: "http://[HOST]:[PORT:8090]/health"
 ports:
-  8090/tcp: 8090
+  8090/tcp: null
 options:
   servers:
     - client_name: "AI Client"
       server_name: "n8n"
       server_url: "http://mcp.example.local:5678/mcp-server/http"
-      bearer_token: "your-token-here"
+      bearer_token: "your-upstream-token-here"
       client_id: "client-1"
       client_secret: "secret-1"
       allowed_redirect_uris: "https://oauth-redirect.googleusercontent.com"

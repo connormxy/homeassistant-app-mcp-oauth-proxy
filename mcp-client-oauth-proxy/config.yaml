@@ -4,18 +4,16 @@ image: "ghcr.io/connormxy/mcp-client-oauth-proxy-dev"
 version: "1.1.0-dev0"
 stage: experimental
 url: "https://github.com/connormxy/homeassistant-app-mcp-oauth-proxy#dev"
-description: "OAuth 2.1 proxy allowing MCP clients to access OAuth-protected MCP servers. (DEV)"
+description: "OAuth 2.1 proxy allowing MCP clients to access OAuth-protected MCP servers (DEV)"
 arch:
   - amd64
   - aarch64
-startup: application
-boot: auto
 init: false
-watchdog: "tcp://[HOST]:[PORT:8090]"
+backup: cold
 ports:
   8090/tcp: 8098
 options:
-  log_level: "debug"
+  log_level: "info"
   oauth_client_id: "your-client-id"
   oauth_client_secret: "your-client-secret"
   oauth_authorize_url: "https://accounts.example.com"

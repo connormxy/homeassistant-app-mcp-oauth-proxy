@@ -2,7 +2,7 @@
 
 # Home Assistant MCP OAuth Proxies
 
-A repository of Home Assistant OS Apps providing OAuth 2.0 / 2.1 bridging, authentication, and protocol adaptation for the Model Context Protocol (MCP).
+A repository of Home Assistant Apps providing OAuth 2.0 / 2.1 bridging, discovery, and protocol adaptation for the Model Context Protocol (MCP).
 
 ![Supports aarch64 Architecture][aarch64-shield] ![Supports amd64 Architecture][amd64-shield]
 
@@ -13,22 +13,26 @@ A repository of Home Assistant OS Apps providing OAuth 2.0 / 2.1 bridging, authe
 
 ---
 
-## Included Apps
+## Which App Do I Need?
+
+| App | Direction | Use Case |
+| :--- | :--- | :--- |
+| **[MCP Server OAuth Proxy](./mcp-server-oauth-proxy/DOCS.md)** (`mcp-server-oauth-proxy/`) | AI Client → Multiple MCP Backends | Front one or more internal/third-party MCP backends (static Bearer, SSE-to-POST bridge, or upstream OAuth refresh) for OAuth-requiring AI clients (Google Spark, Claude, Cursor, ChatGPT). |
+| **[MCP Client OAuth Proxy](./mcp-client-oauth-proxy/DOCS.md)** (`mcp-client-oauth-proxy/`) | Local MCP Client → One OAuth MCP Server | Packages [obot-platform/mcp-oauth-proxy](https://github.com/obot-platform/mcp-oauth-proxy) (Apache License 2.0) so local MCP clients can call a single external OAuth-protected MCP server. |
+
+---
+
+## Key Features
 
 ### 1. MCP Server OAuth Proxy (`mcp-server-oauth-proxy/`)
-* **Direction:** Downstream OAuth 2.1 AI Client → Upstream MCP Backends.
-* **Use Case:** Allows strict OAuth 2.0 / 2.1 AI clients (such as Google Spark, Claude, Cursor, ChatGPT) to connect to internal or third-party MCP servers (such as n8n, GitHub, Playwright, or custom HTTP/SSE containers).
-* **Key Features:**
-  * **OAuth 2.1 & OIDC Discovery:** RFC 8414 (`/.well-known/oauth-authorization-server`), RFC 9728 protected-resource metadata, and OpenID discovery (`/.well-known/openid-configuration`).
-  * **Static Bearer Token Injection:** Attaches upstream API keys / Bearer tokens for backends without native OAuth.
-  * **Upstream OAuth Auto-Refresh:** Renews third-party OAuth access tokens via background caching and refresh flows.
-  * **Persistent SSE Session Bridge:** Bridges stateless HTTP JSON-RPC calls into persistent SSE streams with self-healing reconnect and `initialize` replay.
-  * **Multi-Factor Routing:** Routes by Host header / subdomain (`host`), URL path prefix (`path_prefix`), or Client ID.
-  * **Health Endpoint:** `GET /health` (fast local check) and `GET /health?deep=true` (upstream reachability probe).
+* **OAuth 2.0 / Discovery Endpoints:** Serves RFC 8414 (`/.well-known/oauth-authorization-server`), RFC 9728 (`/.well-known/oauth-protected-resource`), OIDC (`/.well-known/openid-configuration`), and `/jwks.json`, plus `/authorize`, `/token`, `/register`, `/revoke`, `/introspect`, `/userinfo`, `/login`, and `/callback`. *(Note: downstream PKCE verification, single-use auth code storage, strict redirect validation, and persistent `/register` are not yet enforced — see `DOCS.md`.)*
+* **Static Bearer & Upstream OAuth Auto-Refresh:** Injects static Bearer tokens or refreshes third-party OAuth tokens via cached refresh tokens.
+* **Persistent SSE Session Bridge:** Bridges stateless HTTP JSON-RPC calls into persistent SSE streams with reconnect and `initialize` replay.
+* **Ordered Request Routing:** Matches `X-Forwarded-Host`/`Host` (`clean_host()`), then longest `path_prefix`, then `client_id`/HMAC Bearer token, then single-server fallback.
+* **Health Endpoint:** `GET /health` (local, no upstream calls) and `GET /health?deep=true` (upstream reachability probe).
 
 ### 2. MCP Client OAuth Proxy (`mcp-client-oauth-proxy/`)
-* **Direction:** Local MCP Client → Upstream OAuth-Protected Services.
-* **Use Case:** Packages [obot-platform/mcp-oauth-proxy](https://github.com/obot-platform/mcp-oauth-proxy) (Apache License 2.0) so local MCP clients can securely call external OAuth-protected MCP servers.
+* Packages `obot-platform/mcp-oauth-proxy:main-32b8278` (Apache License 2.0) with SQLite persistence (`/data/oauth_proxy.db`) and `backup: cold`.
 
 ---
 
@@ -36,7 +40,7 @@ A repository of Home Assistant OS Apps providing OAuth 2.0 / 2.1 bridging, authe
 
 ```text
 homeassistant-app-mcp-oauth-proxy/
-├── mcp-server-oauth-proxy/        # FastAPI OAuth 2.1 Server & Protocol Bridge
+├── mcp-server-oauth-proxy/        # FastAPI OAuth discovery & protocol bridge
 ├── mcp-client-oauth-proxy/        # Obot Platform MCP Client Proxy (Apache 2.0)
 ├── .github/workflows/             # SHA-pinned multi-arch BuildKit & linter CI
 ├── renovate.json                  # Automated dependency update PRs (dev branch)

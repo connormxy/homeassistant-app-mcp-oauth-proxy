@@ -6,6 +6,8 @@
 *.yml text eol=lf
 *.json text eol=lf
 *.md text eol=lf
+*.txt text eol=lf
+LICENSE text eol=lf
 Dockerfile text eol=lf
 **/s6-rc.d/** text eol=lf
 **/rootfs/etc/s6-overlay/** text eol=lf

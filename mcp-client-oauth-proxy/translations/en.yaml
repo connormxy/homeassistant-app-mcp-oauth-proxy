@@ -1,7 +1,7 @@
 configuration:
   log_level:
     name: "Log Level"
-    description: "Controls the logging verbosity (trace, debug, info, warning, error)."
+    description: "Logging verbosity (trace, debug, info, notice, warning, error, fatal). Only debug and trace enable verbose binary logging."
   oauth_client_id:
     name: "OAuth Client ID"
     description: "The OAuth client ID from your external provider."
@@ -10,15 +10,15 @@ configuration:
     description: "The OAuth client secret from your external provider."
   oauth_authorize_url:
     name: "OAuth Authorize URL"
-    description: "The base authorization URL for the provider (e.g., https://accounts.google.com)."
+    description: "Authorization base URL or endpoint for your OAuth provider (e.g., https://accounts.google.com)."
   scopes_supported:
     name: "Supported Scopes"
-    description: "A comma-separated list of OAuth scopes required (e.g., openid,email,profile)."
+    description: "Comma-separated list of OAuth scopes required (e.g., openid,email,profile)."
   mcp_server_url:
     name: "Target MCP Server URL"
-    description: "The base URL of the upstream MCP server to proxy to (e.g., https://api.example.com or http://localhost:9000). Must NOT contain a path, query, or fragment."
+    description: "Base URL of the upstream MCP server (e.g., https://api.example.com or http://localhost:9000). Must NOT contain a path, query, or fragment."
   encryption_key:
     name: "Encryption Key"
-    description: "A Base64-encoded 32-byte AES key used for internal encryption (generate using: openssl rand -base64 32)."
+    description: "Base64-encoded 32-byte AES key used for encrypting tokens in /data/oauth_proxy.db (generate via: openssl rand -base64 32)."
 network:
   8090/tcp: "MCP Client OAuth Proxy HTTP endpoint"

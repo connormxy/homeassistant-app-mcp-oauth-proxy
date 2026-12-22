@@ -57,8 +57,9 @@ jobs:
     name: Initialize builds
     needs: changes
     if: >-
-      needs.changes.outputs.server_proxy == 'true' ||
-      needs.changes.outputs.client_proxy == 'true'
+      (github.ref_name == 'main' || github.ref_name == 'dev') &&
+      (needs.changes.outputs.server_proxy == 'true' ||
+      needs.changes.outputs.client_proxy == 'true')
     outputs:
       server_proxy: ${{ steps.server_proxy.outputs.matrix }}
       client_proxy: ${{ steps.client_proxy.outputs.matrix }}
@@ -68,20 +69,20 @@ jobs:
         uses: home-assistant/builder/actions/prepare-multi-arch-matrix@7412f0023ea9b6e58e8bb5059f1660f51376f49a # 2026.09.0
         with:
           architectures: '["aarch64", "amd64"]'
-          image-name: ${{ github.ref_name == 'dev' && 'mcp-server-oauth-proxy-dev' || 'mcp-server-oauth-proxy' }}
+          image-name: ${{ github.ref_name == 'main' && 'mcp-server-oauth-proxy' || 'mcp-server-oauth-proxy-dev' }}
 
       - name: Get client_proxy matrix
         id: client_proxy
         uses: home-assistant/builder/actions/prepare-multi-arch-matrix@7412f0023ea9b6e58e8bb5059f1660f51376f49a # 2026.09.0
         with:
           architectures: '["aarch64", "amd64"]'
-          image-name: ${{ github.ref_name == 'dev' && 'mcp-client-oauth-proxy-dev' || 'mcp-client-oauth-proxy' }}
+          image-name: ${{ github.ref_name == 'main' && 'mcp-client-oauth-proxy' || 'mcp-client-oauth-proxy-dev' }}
 
   # mcp-server-oauth-proxy
   build_server_proxy:
     name: Build mcp-server-oauth-proxy ${{ matrix.arch }}
     needs: [changes, init]
-    if: needs.changes.outputs.server_proxy == 'true'
+    if: (github.ref_name == 'main' || github.ref_name == 'dev') && needs.changes.outputs.server_proxy == 'true'
     runs-on: ${{ matrix.os }}
     permissions:
       contents: read
@@ -108,22 +109,22 @@ jobs:
           image: ${{ matrix.image }}
           image-tags: |
             ${{ fromJSON(steps.info.outputs.version) }}
-            ${{ github.ref_name == 'dev' && 'dev' || 'latest' }}
+            ${{ github.ref_name == 'main' && 'latest' || 'dev' }}
           labels: |
             io.hass.type=app
             io.hass.name=${{ fromJSON(steps.info.outputs.name) }}
             io.hass.description=${{ fromJSON(steps.info.outputs.description) }}
-            ${{ fromJSON(steps.info.outputs.url) && format('io.hass.url={0}', fromJSON(steps.info.outputs.url)) || '' }}
-          push: "true"
+            ${{ fromJSON(steps.info.outputs.url) && format('io.hass.url={0}', fromJSON(steps.info.outputs.url)) || 'io.hass.url=https://github.com/connormxy/homeassistant-app-mcp-oauth-proxy' }}
+          push: ${{ (github.ref_name == 'main' || github.ref_name == 'dev') && 'true' || 'false' }}
           skip-existing: ${{ github.ref_name == 'main' && fromJSON(steps.info.outputs.version) || '' }}
           version: ${{ fromJSON(steps.info.outputs.version) }}
           cache-gha-scope: mcp-server-oauth-proxy-${{ github.ref_name }}
-          cache-image-tag: ${{ github.ref_name == 'dev' && 'dev' || 'latest' }}
+          cache-image-tag: ${{ github.ref_name == 'main' && 'latest' || 'dev' }}
 
   manifest_server_proxy:
     name: Publish mcp-server-oauth-proxy manifest
     needs: [changes, init, build_server_proxy]
-    if: needs.changes.outputs.server_proxy == 'true'
+    if: (github.ref_name == 'main' || github.ref_name == 'dev') && needs.changes.outputs.server_proxy == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -143,17 +144,17 @@ jobs:
         with:
           architectures: '["aarch64", "amd64"]'
           container-registry-password: ${{ secrets.GITHUB_TOKEN }}
-          image-name: ${{ github.ref_name == 'dev' && 'mcp-server-oauth-proxy-dev' || 'mcp-server-oauth-proxy' }}
+          image-name: ${{ github.ref_name == 'main' && 'mcp-server-oauth-proxy' || 'mcp-server-oauth-proxy-dev' }}
           image-tags: |
             ${{ fromJSON(steps.info.outputs.version) }}
-            ${{ github.ref_name == 'dev' && 'dev' || 'latest' }}
+            ${{ github.ref_name == 'main' && 'latest' || 'dev' }}
           skip-existing: ${{ github.ref_name == 'main' && fromJSON(steps.info.outputs.version) || '' }}
 
   # mcp-client-oauth-proxy
   build_client_proxy:
     name: Build mcp-client-oauth-proxy ${{ matrix.arch }}
     needs: [changes, init]
-    if: needs.changes.outputs.client_proxy == 'true'
+    if: (github.ref_name == 'main' || github.ref_name == 'dev') && needs.changes.outputs.client_proxy == 'true'
     runs-on: ${{ matrix.os }}
     permissions:
       contents: read
@@ -180,22 +181,22 @@ jobs:
           image: ${{ matrix.image }}
           image-tags: |
             ${{ fromJSON(steps.info.outputs.version) }}
-            ${{ github.ref_name == 'dev' && 'dev' || 'latest' }}
+            ${{ github.ref_name == 'main' && 'latest' || 'dev' }}
           labels: |
             io.hass.type=app
             io.hass.name=${{ fromJSON(steps.info.outputs.name) }}
             io.hass.description=${{ fromJSON(steps.info.outputs.description) }}
-            ${{ fromJSON(steps.info.outputs.url) && format('io.hass.url={0}', fromJSON(steps.info.outputs.url)) || '' }}
-          push: "true"
+            ${{ fromJSON(steps.info.outputs.url) && format('io.hass.url={0}', fromJSON(steps.info.outputs.url)) || 'io.hass.url=https://github.com/connormxy/homeassistant-app-mcp-oauth-proxy' }}
+          push: ${{ (github.ref_name == 'main' || github.ref_name == 'dev') && 'true' || 'false' }}
           skip-existing: ${{ github.ref_name == 'main' && fromJSON(steps.info.outputs.version) || '' }}
           version: ${{ fromJSON(steps.info.outputs.version) }}
           cache-gha-scope: mcp-client-oauth-proxy-${{ github.ref_name }}
-          cache-image-tag: ${{ github.ref_name == 'dev' && 'dev' || 'latest' }}
+          cache-image-tag: ${{ github.ref_name == 'main' && 'latest' || 'dev' }}
 
   manifest_client_proxy:
     name: Publish mcp-client-oauth-proxy manifest
     needs: [changes, init, build_client_proxy]
-    if: needs.changes.outputs.client_proxy == 'true'
+    if: (github.ref_name == 'main' || github.ref_name == 'dev') && needs.changes.outputs.client_proxy == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -215,8 +216,8 @@ jobs:
         with:
           architectures: '["aarch64", "amd64"]'
           container-registry-password: ${{ secrets.GITHUB_TOKEN }}
-          image-name: ${{ github.ref_name == 'dev' && 'mcp-client-oauth-proxy-dev' || 'mcp-client-oauth-proxy' }}
+          image-name: ${{ github.ref_name == 'main' && 'mcp-client-oauth-proxy' || 'mcp-client-oauth-proxy-dev' }}
           image-tags: |
             ${{ fromJSON(steps.info.outputs.version) }}
-            ${{ github.ref_name == 'dev' && 'dev' || 'latest' }}
+            ${{ github.ref_name == 'main' && 'latest' || 'dev' }}
           skip-existing: ${{ github.ref_name == 'main' && fromJSON(steps.info.outputs.version) || '' }}

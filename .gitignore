@@ -6,10 +6,19 @@ __pycache__/
 venv/
 .pytest_cache/
 
-# Secrets & local env
+# Secrets, keys, databases & local env
 *.env
 *.env.*
 .env
+*.pem
+*.key
+*.p12
+*.pfx
+*.db
+*.db-wal
+*.db-shm
+*.sqlite*
+options.json
 tokens.json
 credentials.json
 oauth_proxy.db
