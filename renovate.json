@@ -1,0 +1,29 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended"
+  ],
+  "baseBranches": [
+    "dev"
+  ],
+  "prBodyNotes": [
+    "Maintainer reminder: Renovate updates Dockerfile pins only. Before merging into `dev` (or promoting to `main`), bump the matching app's `config.yaml` (`-devN` / release version) and `CHANGELOG.md`, and verify locally on HAOS."
+  ],
+  "packageRules": [
+    {
+      "description": "Track Home Assistant multi-arch base images without digest pinning",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": [
+        "ghcr.io/home-assistant/base",
+        "ghcr.io/home-assistant/base-python"
+      ],
+      "pinDigests": false
+    },
+    {
+      "description": "Do not digest-pin upstream obot-platform/mcp-oauth-proxy commit tag",
+      "matchDatasources": ["docker"],
+      "matchPackageNames": ["ghcr.io/obot-platform/mcp-oauth-proxy"],
+      "pinDigests": false
+    }
+  ]
+}

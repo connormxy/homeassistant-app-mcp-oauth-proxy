@@ -1,0 +1,61 @@
+configuration:
+  servers:
+    name: "MCP Servers"
+    description: "List of upstream MCP backend definitions routed by host, path prefix, or client ID."
+    fields:
+      client_name:
+        name: "Client Name"
+        description: "Optional name of the connecting AI application (e.g. 'Google Spark', 'Claude')."
+      server_name:
+        name: "Server Name"
+        description: "Optional name of the target MCP service (e.g. 'n8n', 'GitHub', 'Playwright')."
+      server_url:
+        name: "Server URL (Full)"
+        description: "Full HTTP/SSE endpoint of your upstream MCP server (e.g. http://mcp.example.local:5678/mcp-server/http). Overridden by modular fields if provided."
+      server_scheme:
+        name: "Server Scheme"
+        description: "Protocol for modular server address ('http' or 'https'). Defaults to 'http'."
+      server_host:
+        name: "Server Host / IP"
+        description: "Docker container name, LAN IP, or hostname of the target MCP server (e.g. 'mcp.example.local' or '192.168.1.100')."
+      server_port:
+        name: "Server Port"
+        description: "Port number of the target MCP server (e.g. 5678, 8082, 9584)."
+      server_path:
+        name: "Server Path"
+        description: "API route or endpoint path on the target server (e.g. '/mcp-server/http', '/sse', '/mcp')."
+      bearer_token:
+        name: "Bearer Token"
+        description: "Static authentication token required by the target server (if not using OAuth refresh)."
+      client_id:
+        name: "OAuth Client ID"
+        description: "Client ID provided to the connecting AI client."
+      client_secret:
+        name: "OAuth Client Secret"
+        description: "Client Secret provided to the connecting AI client."
+      allowed_redirect_uris:
+        name: "Allowed Redirect URIs"
+        description: "Comma-separated list of permitted OAuth callback URIs."
+      host:
+        name: "Incoming Host / Subdomain"
+        description: "Public hostname or subdomain routed to this server (e.g. n8n-oauth.example.com)."
+      path_prefix:
+        name: "Path Prefix"
+        description: "Optional URL path prefix for single-domain routing (e.g. /n8n)."
+      server_authorize_url:
+        name: "Server OAuth Authorize URL"
+        description: "Authorization endpoint for upstream third-party OAuth provider."
+      server_token_url:
+        name: "Server OAuth Token URL"
+        description: "Token endpoint for third-party upstream OAuth provider."
+      server_client_id:
+        name: "Server OAuth Client ID"
+        description: "Client ID registered with the upstream third-party OAuth provider."
+      server_client_secret:
+        name: "Server OAuth Client Secret"
+        description: "Client Secret registered with the upstream third-party OAuth provider."
+      server_refresh_token:
+        name: "Server Refresh Token"
+        description: "Initial refresh token used to maintain authentication with upstream OAuth provider."
+network:
+  8090/tcp: "MCP Server OAuth Proxy HTTP/SSE endpoint (optional if accessed via Docker bridge)"

@@ -1,0 +1,63 @@
+name: "MCP Server OAuth Proxy (DEV)"
+slug: "mcp_server_oauth_proxy-dev"
+image: "ghcr.io/connormxy/mcp-server-oauth-proxy-dev"
+version: "1.1.0-dev0"
+stage: experimental
+url: "https://github.com/connormxy/homeassistant-app-mcp-oauth-proxy#dev"
+description: "Dynamic OAuth 2.1 authentication proxy for MCP servers (DEV)"
+breaking_versions:
+  - "1.1.0"
+arch:
+  - amd64
+  - aarch64
+init: false
+startup: application
+boot: auto
+watchdog: "http://[HOST]:[PORT:8090]/health"
+ports:
+  8090/tcp: 8090
+options:
+  servers:
+    - client_name: "AI Client"
+      server_name: "n8n"
+      server_url: "http://mcp.example.local:5678/mcp-server/http"
+      bearer_token: "your-token-here"
+      client_id: "client-1"
+      client_secret: "secret-1"
+      allowed_redirect_uris: "https://oauth-redirect.googleusercontent.com"
+      host: "n8n-oauth.example.com"
+      path_prefix: ""
+    - client_name: "AI Client"
+      server_name: "Upstream OAuth"
+      server_url: "https://api.example.com/mcp"
+      bearer_token: ""
+      client_id: "client-2"
+      client_secret: "secret-2"
+      allowed_redirect_uris: "https://oauth-redirect.googleusercontent.com"
+      host: "upstream-oauth.example.com"
+      path_prefix: ""
+      server_authorize_url: "https://api.example.com/oauth/authorize"
+      server_token_url: "https://api.example.com/oauth/token"
+      server_client_id: ""
+      server_client_secret: ""
+      server_refresh_token: ""
+schema:
+  servers:
+    - client_name: str?
+      server_name: str?
+      server_url: str?
+      server_scheme: str?
+      server_host: str?
+      server_port: int?
+      server_path: str?
+      bearer_token: str?
+      client_id: str
+      client_secret: str
+      allowed_redirect_uris: str?
+      host: str?
+      path_prefix: str?
+      server_authorize_url: str?
+      server_token_url: str?
+      server_client_id: str?
+      server_client_secret: str?
+      server_refresh_token: str?
